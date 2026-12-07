@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10231d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FIADO CONTROL">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>FIADO CONTROL — Gestão de Fiados</title>
 <style>
 :root{--bg:#f3f6f4;--panel:#fff;--ink:#17231e;--muted:#718078;--line:#e2e9e4;--green:#16734b;--green2:#e8f5ed;--amber:#a76512;--amberbg:#fff4df;--red:#b43c3c;--redbg:#fff0ef;--nav:#10231d;--shadow:0 10px 30px #153b2410}
@@ -91,7 +98,7 @@
 
 
 </main>
-<div class="footer">FIADO CONTROL V1.9.1 · Dados salvos neste aparelho · Faça backups regularmente.</div>
+<div class="footer">FIADO CONTROL V1.9.2 · Dados salvos neste aparelho · Faça backups regularmente.</div>
 </div>
 
 <div class="modal-back" id="modalBack"><div class="modal" id="modal"></div></div>
@@ -374,5 +381,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){fcQrBackdrop.hidden
 
 </script>
 
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .catch(error => console.warn('FIADO CONTROL: não foi possível ativar o modo offline.', error));
+  });
+}
+</script>
 </body>
 </html>
