@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FIADO CONTROL">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>FIADO CONTROL — Gestão de Fiados</title>
 <style>
 :root{--bg:#f3f6f4;--panel:#fff;--ink:#17231e;--muted:#718078;--line:#e2e9e4;--green:#16734b;--green2:#e8f5ed;--amber:#a76512;--amberbg:#fff4df;--red:#b43c3c;--redbg:#fff0ef;--nav:#10231d;--shadow:0 10px 30px #153b2410}
@@ -98,7 +98,7 @@
 
 
 </main>
-<div class="footer">FIADO CONTROL V1.9.5 · Dados salvos neste aparelho · Faça backups regularmente.</div>
+<div class="footer">FIADO CONTROL V1.9.6 · Dados salvos neste aparelho · Faça backups regularmente.</div>
 </div>
 
 <div class="modal-back" id="modalBack"><div class="modal" id="modal"></div></div>
@@ -136,7 +136,7 @@
     <code id="supportPixKey">81dbe1c6-09b0-4d1f-b606-64bf5a2c9322</code>
     <button type="button" id="copySupportPix">Copiar chave</button>
   </div>
-  <small class="support-note">A contribuição é espontânea. Todas as funcionalidades do aplicativo continuam disponíveis sem pagamento.</small>
+  <small class="support-note">PIX não tem assinatura recorrente. A contribuição é espontânea. Todas as funcionalidades do aplicativo continuam disponíveis sem pagamento.</small>
 </section>
  </div>
 </div>
@@ -410,22 +410,54 @@ document.getElementById('openPixSupport').addEventListener('click',()=>{fcMenuBa
 document.getElementById('closeFcPix').addEventListener('click',()=>{fcPixBackdrop.hidden=true});
 const supportMessage='Meu singelo apoio ao FIADO CONTROL! 💚\\n\\nUma contribuição espontânea para valorizar o trabalho e incentivar o desenvolvimento contínuo da ferramenta.';
 async function fcCopyText(text){
+  // Tenta primeiro a API moderna do navegador.
   if(navigator.clipboard && window.isSecureContext){
-    try{await navigator.clipboard.writeText(text);return true;}
-    catch(clipboardError){console.warn('Clipboard API indisponível; tentando método alternativo.',clipboardError);}
+    try{
+      await navigator.clipboard.writeText(text);
+      return true;
+    }catch(clipboardError){
+      console.warn('Clipboard API indisponível; tentando método alternativo.',clipboardError);
+    }
   }
+
+  // Alternativa para navegadores que não oferecem Clipboard API.
   const field=document.createElement('textarea');
-  field.value=text;field.setAttribute('readonly','');
-  field.style.position='fixed';field.style.top='0';field.style.left='-9999px';field.style.opacity='0';
-  document.body.appendChild(field);field.focus();field.select();field.setSelectionRange(0,field.value.length);
+  field.value=text;
+  field.setAttribute('readonly','');
+  field.setAttribute('aria-label','Texto para copiar');
+  field.style.position='fixed';
+  field.style.top='12px';
+  field.style.left='12px';
+  field.style.width='calc(100% - 24px)';
+  field.style.height='90px';
+  field.style.zIndex='100000';
+  field.style.background='#fff';
+  field.style.color='#17231e';
+  field.style.padding='12px';
+  field.style.border='2px solid #16734b';
+  field.style.borderRadius='8px';
+  document.body.appendChild(field);
+  field.focus();
+  field.select();
+  field.setSelectionRange(0,field.value.length);
+
   let copied=false;
   try{copied=document.execCommand('copy');}catch(copyError){console.warn(copyError);}
-  field.remove();
-  return copied;
+  if(copied){
+    field.remove();
+    return true;
+  }
+
+  // Último recurso: deixa o conteúdo selecionável para cópia manual no Android.
+  field.removeAttribute('readonly');
+  field.focus();
+  field.select();
+  alert('A cópia automática foi bloqueada pelo navegador. O texto ficará selecionado: toque em Copiar no menu do celular.');
+  return false;
 }
 function fcCopyFeedback(button,successText,defaultText,success){
   button.textContent=success?successText:'Não foi possível copiar';
-  if(!success)alert('A cópia automática não funcionou neste navegador. Tente novamente ou copie o texto manualmente.');
+  if(!success)console.warn('Cópia automática indisponível; use a seleção manual exibida pelo navegador.');
   setTimeout(()=>{button.textContent=defaultText;},2500);
 }
 document.getElementById('copySupportMessage').addEventListener('click',async function(){
