@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FIADO CONTROL">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>FIADO CONTROL — Gestão de Fiados</title>
 <style>
 :root{--bg:#f3f6f4;--panel:#fff;--ink:#17231e;--muted:#718078;--line:#e2e9e4;--green:#16734b;--green2:#e8f5ed;--amber:#a76512;--amberbg:#fff4df;--red:#b43c3c;--redbg:#fff0ef;--nav:#10231d;--shadow:0 10px 30px #153b2410}
@@ -75,7 +75,7 @@
 <div class="app">
 <header class="top">
  <div class="brand"><div class="logo">▤</div><div><h1>FIADO CONTROL</h1><p>Seu caderno de fiados, agora digital.</p></div></div>
- <div class="top-actions"><button class="btn btn-light" id="mainMenuBtn" type="button" aria-haspopup="dialog">☰ Menu</button><button class="btn btn-light" id="restoreBtn">↥ Restaurar</button><button class="btn btn-light" id="backupBtn">⇩ Backup</button><button class="btn btn-light" id="newClientTopBtn">＋ Novo cliente</button><button class="btn btn-light" id="enableNotificationsBtn">🔔 Ativar avisos</button><button class="btn btn-primary" id="newSaleBtn">＋ Nova venda fiada</button></div>
+ <div class="top-actions"><button class="btn btn-light" id="mainMenuBtn" type="button" aria-haspopup="dialog">☰ Menu</button><button class="btn btn-light" id="restoreBtn">↥ Restaurar</button><button class="btn btn-light" id="backupBtn">⇩ Backup ZIP</button><button class="btn btn-light" id="newClientTopBtn">＋ Novo cliente</button><button class="btn btn-light" id="enableNotificationsBtn">🔔 Ativar avisos</button><button class="btn btn-primary" id="newSaleBtn">＋ Nova venda fiada</button></div>
 </header>
 <section class="stats">
  <div class="stat"><small>💰 Saldo devedor total</small><strong id="totalOpen">R$ 0,00</strong><div class="sub">Soma das dívidas pendentes</div></div>
@@ -98,11 +98,11 @@
 
 
 </main>
-<div class="footer">FIADO CONTROL V1.9.2 · Dados salvos neste aparelho · Faça backups regularmente.</div>
+<div class="footer">FIADO CONTROL V1.9.5 · Dados salvos neste aparelho · Faça backups regularmente.</div>
 </div>
 
 <div class="modal-back" id="modalBack"><div class="modal" id="modal"></div></div>
-<input type="file" id="restoreFile" accept="application/json,.json" class="hidden">
+<input type="file" id="restoreFile" accept="application/zip,.zip,application/json,.json" class="hidden">
 
 <div class="fc-menu-backdrop" id="fcMenuBackdrop" hidden>
  <div class="fc-menu-panel" role="dialog" aria-modal="true" aria-labelledby="fcMenuTitle">
@@ -126,7 +126,11 @@
     <strong>QR Code PIX</strong>
     <span>Escaneie para contribuir com qualquer valor</span>
   </div>
-  <div class="support-recipient"><span>Recebedor</span><strong>Daniel Mendes Lima</strong></div>
+  <div class="support-key-label">Mensagem para acompanhar o Pix</div>
+  <p style="margin:7px 0 0;line-height:1.5">Meu singelo apoio ao FIADO CONTROL! 💚<br><br>Uma contribuição espontânea para valorizar o trabalho e incentivar o desenvolvimento contínuo da ferramenta.</p>
+  <div class="support-key-row">
+    <button type="button" id="copySupportMessage">Copiar mensagem</button>
+  </div>
   <div class="support-key-label">Chave PIX aleatória</div>
   <div class="support-key-row">
     <code id="supportPixKey">81dbe1c6-09b0-4d1f-b606-64bf5a2c9322</code>
@@ -204,7 +208,7 @@ function render(){
 function openTransferNotice(){
  openModal(`<div class="detail-head"><div><h2>ⓘ Aviso de transparência</h2><p>Como funciona a transferência dos seus dados no FIADO CONTROL.</p></div></div>
  <div class="notice" style="margin:14px 0"><b>1. Onde os dados ficam?</b><br>Os cadastros de clientes, compras, pagamentos e compromissos ficam armazenados localmente neste navegador e aparelho. Eles não são enviados automaticamente para uma conta na nuvem.</div>
- <div class="notice" style="margin:10px 0"><b>2. Como levar os dados para outro aparelho?</b><br>No aparelho de origem, toque em <b>Backup</b> para exportar um arquivo JSON. Transfira esse arquivo por um meio seguro para o outro aparelho e, nele, toque em <b>Restaurar</b> para importar o backup.</div>
+ <div class="notice" style="margin:10px 0"><b>2. Como levar os dados para outro aparelho?</b><br>No aparelho de origem, toque em <b>Backup ZIP</b> para baixar um arquivo ZIP. Ele contém a pasta <b>FIADO_CONTROL_BACKUP</b> e, dentro dela, o arquivo <b>fiado_control_backup.json</b>. Transfira o ZIP por um meio seguro para o outro aparelho e toque em <b>Restaurar</b> para importar esse arquivo.</div>
  <div class="notice" style="margin:10px 0"><b>3. Atenção ao restaurar</b><br>A restauração substitui os dados atuais deste aparelho pelos dados do arquivo escolhido. Antes de restaurar, faça um backup dos dados atuais para evitar perder informações.</div>
  <div class="notice" style="margin:10px 0"><b>4. Proteja o arquivo</b><br>O backup pode conter nomes, telefones, compras, pagamentos e saldos de clientes. Envie-o somente por canais confiáveis e mantenha-o protegido.</div>
  <div class="notice" style="margin:10px 0"><b>5. Cuidados importantes</b><br>Não limpe os dados do navegador nem desinstale o aplicativo sem antes salvar um backup. O FIADO CONTROL não mantém sincronização automática entre aparelhos; a transferência é manual.</div>
@@ -346,8 +350,48 @@ document.getElementById('enableNotificationsBtn').addEventListener('click',notif
 document.getElementById('backupBtn').addEventListener('click',backup);
 document.getElementById('restoreBtn').addEventListener('click',()=>document.getElementById('restoreFile').click());
 document.getElementById('restoreFile').addEventListener('change',restore);
-function backup(){const blob=new Blob([JSON.stringify({...db,backupCreated:new Date().toISOString(),app:'FIADO CONTROL',version:1.91},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`fiado-control-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href)}
-function restore(){const file=this.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(!Array.isArray(data.clients)||!Array.isArray(data.entries))throw Error();if(confirm('Restaurar este backup? Os dados atuais deste aparelho serão substituídos.')){db={clients:data.clients,entries:data.entries,commitments:Array.isArray(data.commitments)?data.commitments:[],receivedCycleStart:(data.receivedCycleStart&&/^\\d{4}-\\d{2}-\\d{2}$/.test(data.receivedCycleStart))?data.receivedCycleStart:today()};updateReceivedCycle();save();alert('Backup restaurado com sucesso.')}}catch(e){alert('Arquivo de backup inválido ou incompatível.')}this.value=''};r.readAsText(file)}
+function crc32(bytes){let c=0xffffffff;for(let i=0;i<bytes.length;i++){c^=bytes[i];for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^0xffffffff)>>>0}
+function zipBackup(filename,content){
+ const enc=new TextEncoder(),name=enc.encode(filename),data=enc.encode(content),crc=crc32(data);
+ const now=new Date(),time=((now.getHours()<<11)|(now.getMinutes()<<5)|Math.floor(now.getSeconds()/2))&0xffff,date=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate())&0xffff;
+ const local=new Uint8Array(30+name.length+data.length),lv=new DataView(local.buffer);lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);lv.setUint16(10,time,true);lv.setUint16(12,date,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);local.set(name,30);local.set(data,30+name.length);
+ const central=new Uint8Array(46+name.length),cv=new DataView(central.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,time,true);cv.setUint16(14,date,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,0,true);central.set(name,46);
+ const end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,1,true);ev.setUint16(10,1,true);ev.setUint32(12,central.length,true);ev.setUint32(16,local.length,true);ev.setUint16(20,0,true);
+ return new Blob([local,central,end],{type:'application/zip'});
+}
+function backup(){
+ const payload={...db,backupCreated:new Date().toISOString(),app:'FIADO CONTROL',version:1.95};
+ const json=JSON.stringify(payload,null,2);
+ const blob=zipBackup('FIADO_CONTROL_BACKUP/fiado_control_backup.json',json);
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`FIADO_CONTROL_BACKUP_${today()}.zip`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function readZipJson(buffer){
+ const bytes=new Uint8Array(buffer),view=new DataView(buffer);let eocd=-1;
+ for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65558);i--){if(view.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw Error('ZIP inválido');
+ const count=view.getUint16(eocd+10,true),centralOffset=view.getUint32(eocd+16,true);let pos=centralOffset;
+ for(let i=0;i<count;i++){
+  if(view.getUint32(pos,true)!==0x02014b50)throw Error('ZIP inválido');
+  const method=view.getUint16(pos+10,true),compressed=view.getUint32(pos+20,true),nameLen=view.getUint16(pos+28,true),extraLen=view.getUint16(pos+30,true),commentLen=view.getUint16(pos+32,true),localOffset=view.getUint32(pos+42,true);
+  const name=new TextDecoder().decode(bytes.slice(pos+46,pos+46+nameLen));
+  if(name.toLowerCase().endsWith('.json')){
+   if(method!==0)throw Error('Formato ZIP não suportado');
+   const localNameLen=view.getUint16(localOffset+26,true),localExtraLen=view.getUint16(localOffset+28,true),start=localOffset+30+localNameLen+localExtraLen;
+   return new TextDecoder().decode(bytes.slice(start,start+compressed));
+  }
+  pos+=46+nameLen+extraLen+commentLen;
+ }
+ throw Error('O ZIP não contém arquivo JSON');
+}
+function restore(){
+ const file=this.files[0];if(!file)return;const input=this;
+ const reader=new FileReader();reader.onload=()=>{try{
+  let raw;if(file.name.toLowerCase().endsWith('.zip'))raw=readZipJson(reader.result);else raw=reader.result;
+  const data=JSON.parse(raw);if(!Array.isArray(data.clients)||!Array.isArray(data.entries))throw Error('Backup incompatível');
+  if(confirm('Restaurar este backup? Os dados atuais deste aparelho serão substituídos.')){db={clients:data.clients,entries:data.entries,commitments:Array.isArray(data.commitments)?data.commitments:[],receivedCycleStart:(data.receivedCycleStart&&/^\d{4}-\d{2}-\d{2}$/.test(data.receivedCycleStart))?data.receivedCycleStart:today()};updateReceivedCycle();save();alert('Backup restaurado com sucesso.')}
+ }catch(e){alert('Não foi possível ler este backup. Verifique se o ZIP contém o arquivo fiado_control_backup.json ou selecione um JSON válido.')}input.value=''};
+ if(file.name.toLowerCase().endsWith('.zip'))reader.readAsArrayBuffer(file);else reader.readAsText(file);
+}
 // Menu de backup: clique principal exporta; toque longo não é necessário para restaurar.
 document.getElementById('backupBtn').addEventListener('contextmenu',e=>{e.preventDefault();document.getElementById('restoreFile').click()});
 document.getElementById('backupBtn').addEventListener('dblclick',()=>document.getElementById('restoreFile').click());
@@ -364,6 +408,35 @@ document.getElementById('mainMenuBtn').addEventListener('click',()=>{fcMenuBackd
 document.getElementById('closeFcMenu').addEventListener('click',()=>{fcMenuBackdrop.hidden=true});
 document.getElementById('openPixSupport').addEventListener('click',()=>{fcMenuBackdrop.hidden=true;fcPixBackdrop.hidden=false});
 document.getElementById('closeFcPix').addEventListener('click',()=>{fcPixBackdrop.hidden=true});
+const supportMessage='Meu singelo apoio ao FIADO CONTROL! 💚\\n\\nUma contribuição espontânea para valorizar o trabalho e incentivar o desenvolvimento contínuo da ferramenta.';
+async function fcCopyText(text){
+  if(navigator.clipboard && window.isSecureContext){
+    try{await navigator.clipboard.writeText(text);return true;}
+    catch(clipboardError){console.warn('Clipboard API indisponível; tentando método alternativo.',clipboardError);}
+  }
+  const field=document.createElement('textarea');
+  field.value=text;field.setAttribute('readonly','');
+  field.style.position='fixed';field.style.top='0';field.style.left='-9999px';field.style.opacity='0';
+  document.body.appendChild(field);field.focus();field.select();field.setSelectionRange(0,field.value.length);
+  let copied=false;
+  try{copied=document.execCommand('copy');}catch(copyError){console.warn(copyError);}
+  field.remove();
+  return copied;
+}
+function fcCopyFeedback(button,successText,defaultText,success){
+  button.textContent=success?successText:'Não foi possível copiar';
+  if(!success)alert('A cópia automática não funcionou neste navegador. Tente novamente ou copie o texto manualmente.');
+  setTimeout(()=>{button.textContent=defaultText;},2500);
+}
+document.getElementById('copySupportMessage').addEventListener('click',async function(){
+  const ok=await fcCopyText(supportMessage);
+  fcCopyFeedback(this,'Mensagem copiada!','Copiar mensagem',ok);
+});
+document.getElementById('copySupportPix').addEventListener('click',async function(){
+  const pixKey=document.getElementById('supportPixKey').textContent.trim();
+  const ok=await fcCopyText(pixKey);
+  fcCopyFeedback(this,'Chave copiada!','Copiar chave',ok);
+});
 fcMenuBackdrop.addEventListener('click',e=>{if(e.target===fcMenuBackdrop)fcMenuBackdrop.hidden=true});
 fcPixBackdrop.addEventListener('click',e=>{if(e.target===fcPixBackdrop)fcPixBackdrop.hidden=true});
 const pixQr=document.querySelector('#supportProject .support-qr');

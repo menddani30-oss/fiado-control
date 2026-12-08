@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fiado-control-v1-9-2-fix1';
+const CACHE_NAME = 'fiado-control-v1-9-5';
 const APP_SHELL = [
   './',
   './index.html',
