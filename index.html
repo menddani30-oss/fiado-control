@@ -100,7 +100,7 @@
 
 
 </main>
-<div class="footer">CONTROLE O FIADO V1.11.4 · Dados salvos neste aparelho · Faça backups regularmente.</div>
+<div class="footer">CONTROLE O FIADO V1.11.5 · Dados salvos neste aparelho · Faça backups regularmente.</div>
 </div>
 
 <div class="modal-back" id="modalBack"><div class="modal" id="modal"></div></div>
@@ -127,6 +127,7 @@
  </section>
  <button type="button" class="fc-menu-item" id="openPixSupport">💚 Apoiar o projeto · PIX</button>
  <button type="button" class="fc-menu-item" id="openUsdtSupport" style="margin-top:10px">💚 Apoiar com USDT</button>
+ <button type="button" class="fc-menu-item" id="refreshAppBtn" style="margin-top:10px">↻ Atualizar aplicativo</button>
  </div>
 </div>
 <div class="fc-menu-backdrop" id="fcPixBackdrop" hidden>
@@ -449,6 +450,43 @@ const fcMenuBackdrop=document.getElementById('fcMenuBackdrop');
 const fcPixBackdrop=document.getElementById('fcPixBackdrop');
 const fcQrBackdrop=document.getElementById('fcQrBackdrop');
 document.getElementById('mainMenuBtn').addEventListener('click',()=>{fcMenuBackdrop.hidden=false});
+// Atualização manual: procura uma nova versão do Service Worker e recarrega a interface.
+document.getElementById('refreshAppBtn').addEventListener('click', async function(){
+ const btn=this, original=btn.textContent;
+ btn.disabled=true; btn.textContent='⟳ Verificando atualização…';
+ let reloaded=false;
+ const reloadOnce=()=>{if(reloaded)return;reloaded=true;window.location.reload()};
+ try{
+  if(!('serviceWorker' in navigator)){reloadOnce();return}
+  const reg=await navigator.serviceWorker.getRegistration();
+  if(!reg){reloadOnce();return}
+  const onControllerChange=()=>reloadOnce();
+  navigator.serviceWorker.addEventListener('controllerchange',onControllerChange,{once:true});
+  reg.addEventListener('updatefound',()=>{
+   const worker=reg.installing;
+   if(!worker)return;
+   worker.addEventListener('statechange',()=>{
+    if(worker.state==='installed' && navigator.serviceWorker.controller){
+     try{worker.postMessage({type:'SKIP_WAITING'})}catch(_){}
+    }
+   });
+  });
+  await reg.update();
+  if(reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'});return}
+  if(reg.installing){
+   const worker=reg.installing;
+   worker.addEventListener('statechange',()=>{
+    if(worker.state==='installed'){
+     if(navigator.serviceWorker.controller){try{worker.postMessage({type:'SKIP_WAITING'})}catch(_){}}
+     else reloadOnce();
+    }
+   });
+   return;
+  }
+  reloadOnce();
+ }catch(err){console.warn('Falha ao verificar atualização:',err);reloadOnce()}
+});
+
 document.getElementById('closeFcMenu').addEventListener('click',()=>{fcMenuBackdrop.hidden=true});
 document.getElementById('openPixSupport').addEventListener('click',()=>{fcMenuBackdrop.hidden=true;fcPixBackdrop.hidden=false});
 const fcUsdtBackdrop=document.getElementById('fcUsdtBackdrop');
@@ -569,6 +607,7 @@ if ('serviceWorker' in navigator) {
 (()=>{
  const dictionaries={
  en:{
+ "↻ Atualizar aplicativo":"↻ Update app","⟳ Verificando atualização…":"⟳ Checking for updates…",
  "Seu caderno de fiados, agora digital.":"Your credit ledger, now digital.",
  "☰ Menu":"☰ Menu","↥ Restaurar":"↥ Restore","⇩ Backup ZIP":"⇩ ZIP Backup",
  "＋ Novo cliente":"＋ New customer","🔔 Ativar avisos":"🔔 Enable reminders","＋ Nova venda fiada":"＋ New credit sale",
@@ -585,10 +624,11 @@ if ('serviceWorker' in navigator) {
  "QR Code PIX":"PIX QR Code","Mensagem para acompanhar o Pix":"Message to include with the PIX payment",
  "Chave PIX aleatória":"Random PIX key","Copiar chave":"Copy key","Copiar mensagem":"Copy message",
  "PIX não tem assinatura recorrente. A contribuição é espontânea. Todas as funcionalidades do aplicativo continuam disponíveis sem pagamento.":"PIX does not have recurring subscriptions. Contributions are voluntary. All app features remain available at no cost.",
- "CONTROLE O FIADO V1.11.4 · Dados salvos neste aparelho · Faça backups regularmente.":"FIADO CONTROL V1.10.0 · Data saved on this device · Back up regularly.",
+ "CONTROLE O FIADO V1.11.5 · Dados salvos neste aparelho · Faça backups regularmente.":"FIADO CONTROL V1.10.0 · Data saved on this device · Back up regularly.",
  "Menu":"Menu","Fechar":"Close"
  },
  ja:{
+ "↻ Atualizar aplicativo":"↻ アプリを更新","⟳ Verificando atualização…":"⟳ 更新を確認中…",
  "Seu caderno de fiados, agora digital.":"あなたの掛け売り帳をデジタル化。",
  "↥ Restaurar":"↥ 復元","⇩ Backup ZIP":"⇩ ZIPバックアップ","＋ Novo cliente":"＋ 顧客を追加",
  "🔔 Ativar avisos":"🔔 通知を有効にする","＋ Nova venda fiada":"＋ 掛け売りを登録",
@@ -604,6 +644,7 @@ if ('serviceWorker' in navigator) {
  },
  "pt-PT":{"Seu caderno de fiados, agora digital.":"O seu livro de fiados, agora digital.","＋ Novo cliente":"＋ Novo cliente","＋ Nova venda fiada":"＋ Nova venda a crédito","Buscar pelo nome...":"Pesquisar por nome...","↥ Restaurar":"↥ Restaurar","⇩ Backup ZIP":"⇩ Cópia de segurança ZIP","🌐 Selecionar meu idioma":"🌐 Selecionar o meu idioma","Clientes":"Clientes","Histórico":"Histórico","Compromissos":"Compromissos"},
  es:{
+ "↻ Atualizar aplicativo":"↻ Actualizar aplicación","⟳ Verificando atualização…":"⟳ Buscando actualizaciones…",
  "Seu caderno de fiados, agora digital.":"Tu cuaderno de créditos, ahora digital.",
  "↥ Restaurar":"↥ Restaurar","⇩ Backup ZIP":"⇩ Copia de seguridad ZIP","＋ Novo cliente":"＋ Nuevo cliente",
  "🔔 Ativar avisos":"🔔 Activar avisos","＋ Nova venda fiada":"＋ Nueva venta a crédito",
@@ -618,6 +659,7 @@ if ('serviceWorker' in navigator) {
  "Menu":"Menú","Fechar":"Cerrar"
  },
  fr:{
+ "↻ Atualizar aplicativo":"↻ Mettre à jour l’application","⟳ Verificando atualização…":"⟳ Recherche de mises à jour…",
  "Seu caderno de fiados, agora digital.":"Votre carnet de crédits, maintenant numérique.",
  "↥ Restaurar":"↥ Restaurer","⇩ Backup ZIP":"⇩ Sauvegarde ZIP","＋ Novo cliente":"＋ Nouveau client",
  "🔔 Ativar avisos":"🔔 Activer les rappels","＋ Nova venda fiada":"＋ Nouvelle vente à crédit",
@@ -632,6 +674,7 @@ if ('serviceWorker' in navigator) {
  "Menu":"Menu","Fechar":"Fermer"
  },
  ko:{
+ "↻ Atualizar aplicativo":"↻ 앱 업데이트","⟳ Verificando atualização…":"⟳ 업데이트 확인 중…",
  "Seu caderno de fiados, agora digital.":"디지털 외상 장부",
  "↥ Restaurar":"↥ 복원","⇩ Backup ZIP":"⇩ ZIP 백업","＋ Novo cliente":"＋ 새 고객",
  "🔔 Ativar avisos":"🔔 알림 켜기","＋ Nova venda fiada":"＋ 외상 판매 추가",

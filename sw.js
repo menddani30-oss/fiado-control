@@ -1,9 +1,9 @@
-/* CONTROLE O FIADO — V1.11.4
+/* CONTROLE O FIADO — V1.11.5
    Navegação cache-first: a interface abre imediatamente com a cópia local.
    A rede atualiza o cache em segundo plano, sem deixar a tela presa em branco.
 */
 const CACHE_PREFIX = 'controle-o-fiado-';
-const CACHE_NAME = `${CACHE_PREFIX}v1-11-4`;
+const CACHE_NAME = `${CACHE_PREFIX}v1-11-5`;
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 async function fetchWithTimeout(request, ms = 4500) {
@@ -77,4 +77,8 @@ self.addEventListener('fetch', event => {
       return new Response('', { status: 504, statusText: 'Gateway Timeout' });
     }
   })());
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
